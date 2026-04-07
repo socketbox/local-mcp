@@ -1,0 +1,29 @@
+services:
+  qmd:
+    build: ./qmd
+    ports:
+      - "8181:8181"
+    volumes:
+      - ./qmd/notes:/data/notes:ro          # your markdown files
+      - qmd-models:/root/.cache/qmd         # persist ~3 GB model cache
+    environment:
+      XDG_CONFIG_HOME: /config
+      XDG_CACHE_HOME: /root/.cache
+    configs:
+      - source: qmd-index
+        target: /config/qmd/index.yml
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8181/health"]
+      interval: 30s
+      start_period: 120s   # first boot downloads models
+
+configs:
+  qmd-index:
+    content: |
+      collections:
+        notes:
+          path: /data/notes
+          pattern: "**/*.md"
+
+volumes:
+  qmd-models:
